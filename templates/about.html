@@ -1,0 +1,12 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="text">
+@input('templates/partials/header.html')
+<main id="content" class="w narrow">
+  <p class="eyebrow">About</p><h1>About this migration</h1>
+  <section class="box prose"><h2>Scope</h2><p>Unofficial Nift Labs migration experiment publishing $[d.total] public Museums Victoria Collections records as static pages. Records were acquired from the public API under its documented rate limit from Australia. Media binaries are not retrieved, stored or hotlinked.</p>
+  <h2>Agent architecture</h2><p>Per-record contexts are compact row arrays instead of rich nested objects; lean templates render every public metadata row. Search is isolated behind a small SQLite FTS5 service. Updates are prepared as change sets and rebuilt incrementally.</p>
+  <h2>Independence and divergences</h2><p>Not affiliated with or endorsed by Museums Victoria. Administrative CMS workflows, unpublished records, media delivery and production search syntax/ranking are not reproduced. See the <a href="https://collections.museumsvictoria.com.au/" rel="nofollow noreferrer">official Collections website</a> for authoritative records.</p></section>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>

@@ -1,0 +1,10 @@
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/search?family=$[d.f]">$[html_escape(d.fl)]</a> / <span>$[html_escape(d.num)]</span></nav>
+<article>
+  <p class="eyebrow">$[html_escape(d.fl)] record</p>
+  <h1>$[d.th]</h1>
+  @if(d.x.size() > 0){<section><h2>Record details</h2><dl>@for(row : d.x){<dt>$[html_escape(row[0])]</dt><dd>$[html_escape(row[1])]</dd>}</dl></section>}
+  @if(d.bh){<section class="prose"><h2>Content</h2>$[d.bh]</section>}
+  @if(d.media.size() > 0){<section><h2>Media metadata <span class="chip">$[d.media.size()]</span></h2><p class="note">Media binaries and thumbnails are not reproduced, downloaded or hotlinked.</p><ul class="media">@for(row : d.media){<li><strong>$[html_escape(row[0])]</strong> @if(row[2]){$[html_escape(row[2])]} @if(row[4]){<span>· $[html_escape(row[4])]</span>} @if(row[5]){<span>· $[html_escape(row[5])]</span>} @if(row[7] && row[8]){<span>· $[row[7]]×$[row[8]] px</span>} @if(row[9]){· <a href="$[attr_escape(row[9])]" rel="nofollow noreferrer">external resource</a>}</li>}</ul></section>}
+  @if(d.rel.size() > 0){<section><h2>Related records</h2><ul class="links">@for(r : d.rel){<li><a href="$[attr_escape(r[1])]">$[html_escape(r[0])]</a></li>}</ul></section>}
+  <section class="note-box"><h2>Rights</h2><p>Record licence: @if(d.licence && d.licence.name){@if(d.licence.uri){<a href="$[attr_escape(d.licence.uri)]" rel="nofollow noreferrer">$[html_escape(d.licence.name)]</a>} else {$[html_escape(d.licence.name)]}} else {Not stated}</p>@if(d.mod){<p>Source metadata modified: $[html_escape(d.mod)]</p>}<p>Source record: <code>$[html_escape(d.rid)]</code>. See <a href="/licences">data and attribution</a>.</p></section>
+</article>

@@ -1,0 +1,20 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="search">
+@input('templates/partials/header.html')
+<main id="content" class="w">
+  <p class="eyebrow">Search $[d.total] records</p><h1>Search the collections</h1><p>Search $[d.total] records via an isolated SQLite FTS5 service; static records remain directly browsable without it.</p>
+  <form id="search-form" class="filters" action="/search" method="get" role="search">
+    <div><label for="q">Keywords</label><input id="q" name="q" type="search" autocomplete="off" placeholder="e.g. lantern slide, Mitra carbonaria"></div>
+    <div><label for="family">Family</label><select id="family" name="family"><option value="">All</option><option value="items">Items</option><option value="specimens">Specimens</option><option value="species">Species</option><option value="articles">Articles</option></select></div>
+    <div><label for="category">Category</label><input id="category" name="category" type="text"></div>
+    <div><label for="discipline">Discipline</label><input id="discipline" name="discipline" type="text"></div>
+    <div><label for="collection">Collection</label><input id="collection" name="collection" type="text"></div>
+    <div class="submit"><button type="submit">Search</button> <a href="/search">Clear</a></div>
+  </form>
+  <p id="search-status" class="status" role="status" aria-live="polite">Loading search service…</p><div id="search-facets" class="facets"></div><ol id="results" class="results"></ol><nav id="pagination" class="pager" aria-label="Results pages"></nav>
+  <noscript><p class="note">JavaScript is required for search and pagination in this static experiment.</p></noscript>
+@content
+</main>
+@input('templates/partials/footer.html')
+<script src="@path('public/assets/search.js')"></script>
+</body></html>

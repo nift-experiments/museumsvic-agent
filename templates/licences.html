@@ -1,0 +1,12 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="text">
+@input('templates/partials/header.html')
+<main id="content" class="w narrow">
+  <p class="eyebrow">Rights</p><h1>Data, rights and attribution</h1>
+  <section class="box prose"><h2>Source</h2><p>Museums Victoria Collections public API (<code>https://collections.museumsvictoria.com.au/api</code>), attributed to Museums Victoria. Unofficial experiment; no endorsement.</p>
+  <h2>Collection data and text</h2><p>Collection data is CC0. Curatorial text is generally CC BY 4.0 unless a record states otherwise. Record-level licence metadata is displayed on each page.</p>
+  <h2>Media</h2><p>Media items are licensed individually (commonly CC BY or All Rights Reserved). No media binaries, thumbnails or remote media requests are included; only media metadata, attribution and rights statements are shown. No additional rights are granted.</p></section>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>

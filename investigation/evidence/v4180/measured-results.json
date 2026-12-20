@@ -1,0 +1,425 @@
+{
+  "generated_at": "2026-12-20T19:47:46Z",
+  "migration": "Compact agent-oriented migration",
+  "repo": "nift-experiments/museumsvic-agent",
+  "nift": "v4.18.0",
+  "host": {
+    "id": 114327593,
+    "ip": "194.195.124.19",
+    "hostname": "localhost",
+    "region": "ap-southeast",
+    "region_label": "Sydney, AU",
+    "plan": "g6-dedicated-4",
+    "vcpu": 4,
+    "ram_gib": 7.8,
+    "disk_gb": 157,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-155-generic",
+    "cpu": "AMD EPYC 7713 64-Core Processor",
+    "inodes_total": 10371328,
+    "inodes_free": 10250746,
+    "price_hour": 0.108,
+    "created_epoch": 1797782020.4398062,
+    "expires_epoch": 1797818020,
+    "captured_hours": 0.368,
+    "captured_cost_usd": 0.04,
+    "status": "deleted; API GET confirmed HTTP 404",
+    "hours": 3.85,
+    "cost_usd": 0.416,
+    "deleted_at_epoch": 1797795878.911802,
+    "active_instances_after_delete": [
+      114321485,
+      114321492
+    ]
+  },
+  "dataset": {
+    "families": {
+      "items": 115478,
+      "specimens": 1318776,
+      "species": 1541,
+      "articles": 2414
+    },
+    "pages": {
+      "items": 1155,
+      "specimens": 13188,
+      "species": 16,
+      "articles": 25
+    },
+    "total": 1438209,
+    "raw_gzip_bytes": 221001681,
+    "raw_pages_total": 14384,
+    "acquisition": {
+      "api": "https://collections.museumsvictoria.com.au/api",
+      "user_agent": "Nift-MV-Migration-Experiment/1.0 (unofficial public collection-metadata experiment; https://nift.dev)",
+      "perpage": 100,
+      "request_interval_seconds": 0.65,
+      "resumed_at": "2026-12-20T16:13:40Z",
+      "requested_at": "2026-12-20T15:40:04Z",
+      "licensing": {
+        "collection_data": "CC0",
+        "curatorial_text": "CC BY 4.0 unless otherwise stated",
+        "media": "individual rights; no media binaries downloaded"
+      },
+      "validation_ok": true
+    }
+  },
+  "measurements": {
+    "prepare": {
+      "wall_s": 217.86,
+      "max_rss_mib": 72.8,
+      "report": {
+        "context_bytes": 2744830967,
+        "engine": "go",
+        "families": {
+          "articles": 2414,
+          "items": 115478,
+          "species": 1541,
+          "specimens": 1318776
+        },
+        "mode": "agent",
+        "raw": "/root/data/mv/raw",
+        "routes": 1438217,
+        "search_bytes": 1545453770,
+        "seconds": 217.030567224,
+        "workers": 4
+      }
+    },
+    "nift_build": {
+      "wall_s": 855.86,
+      "max_rss_mib": 1982.7,
+      "internal_seconds": 855.777307,
+      "files_built": 1438217,
+      "tail": [
+        "\ud83d\udce6 1438217 files built successfully",
+        "time taken: 855.777307 seconds"
+      ]
+    },
+    "search_build": {
+      "wall_s": 92.98,
+      "max_rss_mib": 244.7,
+      "report": {
+        "database": "/root/repos/museumsvic-agent/generated/search.sqlite",
+        "bytes": 2379333632,
+        "records": 1438209,
+        "families": {
+          "items": 115478,
+          "specimens": 1318776,
+          "species": 1541,
+          "articles": 2414
+        },
+        "seconds": 92.877,
+        "schema": "records + records_fts FTS5 (external content) + facet table"
+      }
+    },
+    "pipeline_wall_s": 1166.7,
+    "verification": {
+      "ok": true,
+      "errors": [],
+      "error_count": 0,
+      "seconds": 198.734,
+      "meta": {
+        "routes": 1438209,
+        "families": {
+          "articles": 2414,
+          "items": 115478,
+          "species": 1541,
+          "specimens": 1318776
+        },
+        "mode": "agent"
+      },
+      "checks": {
+        "raw": {
+          "snapshot_total": 1438209,
+          "pages": {
+            "items": 1155,
+            "specimens": 13188,
+            "species": 16,
+            "articles": 25
+          },
+          "complete_pages": true
+        },
+        "tracked_pages": 1438217,
+        "routes": {
+          "total": 1438217,
+          "families": {
+            "items": 115478,
+            "specimens": 1318776,
+            "species": 1541,
+            "articles": 2414,
+            "pages": 8
+          }
+        },
+        "filesystem": {
+          "missing_contexts": 0,
+          "missing_outputs": 0,
+          "empty_outputs": 0
+        },
+        "deep_sample": {
+          "checked": 400,
+          "title_mismatches": [],
+          "notice_missing": [],
+          "remote_media": []
+        },
+        "search_db": {
+          "bytes": 2379333632,
+          "records": 1438209,
+          "families": {
+            "articles": 2414,
+            "items": 115478,
+            "species": 1541,
+            "specimens": 1318776
+          },
+          "fts_rows": 1438209,
+          "integrity": "ok",
+          "sample_query": "Apple"
+        }
+      },
+      "sampled_records": 400
+    },
+    "parity": {
+      "ok": true,
+      "errors": [],
+      "records_checked": 91,
+      "missing_field_occurrences": 0,
+      "families": {
+        "items": {
+          "checked": 25,
+          "missing_field_occurrences": 0,
+          "examples": []
+        },
+        "specimens": {
+          "checked": 25,
+          "missing_field_occurrences": 0,
+          "examples": []
+        },
+        "species": {
+          "checked": 16,
+          "missing_field_occurrences": 0,
+          "examples": []
+        },
+        "articles": {
+          "checked": 25,
+          "missing_field_occurrences": 0,
+          "examples": []
+        }
+      },
+      "upstream_routes": {
+        "items": "/items/{id}",
+        "specimens": "/specimens/{id}",
+        "species": "/species/{id}",
+        "articles": "/articles/{id}"
+      },
+      "seconds": 1.029,
+      "method": "Sample first raw record from evenly spaced API pages per family; compare normalized values in JSON contexts and rendered page HTML."
+    },
+    "incremental_verification": {
+      "ok": true,
+      "errors": [],
+      "checks": {
+        "batch_1": {
+          "seconds": 20.123
+        },
+        "search_batch_1": {
+          "total": 1438210
+        },
+        "batch_2": {
+          "seconds": 21.082
+        },
+        "search_batch_2": {
+          "total": 1438209
+        },
+        "invalid_event": {
+          "failed_as_expected": true
+        }
+      },
+      "record": "items/1481662",
+      "seconds": 41.205
+    },
+    "incremental_run": {
+      "events": [
+        "/root/repos/museumsvic-agent/.build/incremental-events/batch-2-revert-and-delete.json"
+      ],
+      "seconds": 21.035,
+      "stages": {
+        "prepare": {
+          "command": [
+            "/usr/bin/python3",
+            "/root/repos/museumsvic-agent/scripts/prepare.py",
+            "--changed",
+            "/root/repos/museumsvic-agent/.build/incremental-events/batch-2-revert-and-delete.json"
+          ],
+          "seconds": 7.391,
+          "stdout_tail": "{\"engine\":\"go\",\"events\":2,\"families\":{\"articles\":2414,\"items\":115478,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438217}\n",
+          "stderr_tail": "incremental update items/1481662\nincremental delete items/9900000001\n"
+        },
+        "nift_build": {
+          "command": [
+            "/root/bin/nift",
+            "build"
+          ],
+          "seconds": 13.585,
+          "stdout_tail": "built items/1481662\n    \u21b3 dependency changed: generated/data/routes/items/1481662.json\nbuilt index\n    \u21b3 dependency changed: generated/data/routes/index.json\nbuilt search\n    \u21b3 dependency changed: generated/data/routes/search.json\nbuilt about\n    \u21b3 dependency changed: generated/data/routes/about.json\nbuilt licences\n    \u21b3 dependency changed: generated/data/routes/licences.json\nbuilt collections\n    \u21b3 dependency changed: generated/data/routes/collections.json\nbuilt developers\n    \u21b3 dependency changed: generated/data/routes/developers.json\nbuilt aquarium\n    \u21b3 dependency changed: generated/data/routes/aquarium.json\nbuilt closewindow\n    \u21b3 dependency changed: generated/data/routes/closewindow.json\n\ud83d\udce6 9 files rebuilt successfully\ntime taken: 13.542084 seconds\n",
+          "stderr_tail": ""
+        },
+        "search_update": {
+          "command": [
+            "/usr/bin/python3",
+            "/root/repos/museumsvic-agent/scripts/update_search.py"
+          ],
+          "seconds": 0.059,
+          "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"update\": 1,\n    \"delete\": 1\n  },\n  \"seconds\": 0.012,\n  \"database\": \"/root/repos/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-20T19:41:38Z\"\n}\n",
+          "stderr_tail": ""
+        }
+      }
+    },
+    "preview": {
+      "ok": true,
+      "id": "items/1481662",
+      "preview": "/root/repos/museumsvic-agent/.build/previews/items_1481662.html",
+      "isolated_work": "/root/repos/museumsvic-agent/.build/preview-work",
+      "live_project_modified": false
+    },
+    "noop_warmup": {
+      "wall_s": 28.07,
+      "max_rss_mib": 584.2
+    },
+    "noop": [
+      {
+        "wall_s": 19.45,
+        "max_rss_mib": 584.1
+      },
+      {
+        "wall_s": 8.08,
+        "max_rss_mib": 584.0
+      },
+      {
+        "wall_s": 8.01,
+        "max_rss_mib": 584.1
+      }
+    ],
+    "sizes": {
+      "public_bytes": 5834917256,
+      "generated_bytes": 6838405536,
+      ".nift_bytes": 2133529633,
+      "public_files": 1438221,
+      "context_files": 1438217,
+      "human": {
+        "public": "7.5G",
+        "generated": "9.5G",
+        ".nift": "6.0G"
+      }
+    },
+    "serving": {
+      "record": {
+        "requests_per_second": 8729.85,
+        "time_per_request_ms": 2.291,
+        "failed_requests": 0.0,
+        "complete_requests": 2000.0,
+        "transfer_kbps": 46147.15
+      },
+      "css": {
+        "requests_per_second": 9252.61,
+        "time_per_request_ms": 5.404,
+        "failed_requests": 0.0,
+        "complete_requests": 3000.0,
+        "transfer_kbps": 50329.11
+      },
+      "search": {
+        "requests_per_second": 34.52,
+        "time_per_request_ms": 289.728,
+        "failed_requests": 0.0,
+        "complete_requests": 300.0,
+        "transfer_kbps": 478.76
+      },
+      "sample_item": "items/1481662",
+      "sample_specimen": "specimens/2069738",
+      "search_rss": [
+        "PID   RSS    VSZ CMD",
+        "  30306 1458944 1900276 python3 scripts/search_server.py --port 8090"
+      ],
+      "server_rss": [
+        "3164  3840  11336 nginx: master process /usr/sbin/nginx -g daemon on; master_process on;",
+        "  30306 1458944 1900276 python3 scripts/search_server.py --port 8090",
+        "  30315  4824  13004 nginx: worker process",
+        "  30316  4848  13004 nginx: worker process",
+        "  30317  4780  13004 nginx: worker process",
+        "  30318  4780  13004 nginx: worker process"
+      ],
+      "css_asset_bytes": 5258
+    },
+    "status": [
+      "START Sun Dec 20 07:16:44 PM UTC 2026 agent",
+      "PREPARE_START Sun Dec 20 07:16:44 PM UTC 2026",
+      "PREPARE_DONE Sun Dec 20 07:20:22 PM UTC 2026",
+      "NIFT_BUILD_DONE Sun Dec 20 07:34:38 PM UTC 2026",
+      "SEARCH_BUILD_DONE Sun Dec 20 07:36:11 PM UTC 2026",
+      "VERIFY_DONE Sun Dec 20 07:39:41 PM UTC 2026",
+      "PARITY_DONE Sun Dec 20 07:39:42 PM UTC 2026",
+      "NOOP_DONE Sun Dec 20 07:40:46 PM UTC 2026",
+      "INCREMENTAL_AND_PREVIEW_DONE Sun Dec 20 07:42:05 PM UTC 2026",
+      "PIPELINE_COMPLETE Sun Dec 20 07:44:19 PM UTC 2026"
+    ],
+    "present_files": [
+      "ab-css.txt",
+      "ab-record.txt",
+      "ab-search.txt",
+      "context-files.txt",
+      "df-inodes.txt",
+      "df.txt",
+      "incremental-run-report.json",
+      "incremental-verification.json",
+      "incremental-verify.log",
+      "nginx-test.log",
+      "nift-build.log",
+      "nift-build.time",
+      "noop-1.log",
+      "noop-1.time",
+      "noop-2.log",
+      "noop-2.time",
+      "noop-3.log",
+      "noop-3.time",
+      "noop-warmup.log",
+      "noop-warmup.time",
+      "parity.json",
+      "parity.log",
+      "prepare-report.json",
+      "prepare.log",
+      "prepare.time",
+      "preview-event.json",
+      "preview.json",
+      "preview.log",
+      "public-files.txt",
+      "sample-item.txt",
+      "sample-specimen.txt",
+      "search-build-report.json",
+      "search-build.log",
+      "search-build.time",
+      "search-rss.txt",
+      "search-server.log",
+      "server-rss.txt",
+      "sizes-bytes.txt",
+      "sizes-human.txt",
+      "status.log",
+      "verification.json",
+      "verify.log"
+    ]
+  },
+  "browser": {
+    "ok": true,
+    "errors": [],
+    "checks": {
+      "http_pages": "ok",
+      "search_api": {
+        "total": 3390,
+        "returned": 5
+      },
+      "headless_search": {
+        "rendered_results": 20
+      }
+    },
+    "base": "http://127.0.0.1:18080",
+    "record": "/items/1481662",
+    "checked_at": "2026-12-20T19:44:33Z"
+  },
+  "evidence_notes": "Raw API pages and generated HTML are outside git; reports contain measured metadata and verification results."
+}

@@ -1,0 +1,12 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="text">
+@input('templates/partials/header.html')
+<main id="content" class="w narrow">
+  <p class="eyebrow">Collections</p>
+  <h1>Collections</h1>
+  <p>Browse records by family: <a href="/search?family=items">Items</a>, <a href="/search?family=specimens">Specimens</a>, <a href="/search?family=species">Species</a>, <a href="/search?family=articles">Articles</a>. Search facets expose recorded collection names.</p>
+  <p class="note">Aggregate upstream <code>/collections/{id}</code> records are outside the acquired public API families and are not invented here. See <a href="/about">About</a>.</p>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>

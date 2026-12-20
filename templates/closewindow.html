@@ -1,0 +1,11 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="text">
+@input('templates/partials/header.html')
+<main id="content" class="w narrow">
+  <p class="eyebrow">Utility</p>
+  <h1>Close window</h1>
+  <p>Upstream provides a small close-window helper for popup views. No script is required in this migration.</p>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>

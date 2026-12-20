@@ -1,0 +1,13 @@
+.nift/.lock
+.nift/tracked.json
+.nift/public/
+.build/
+generated/
+content/
+/public/*
+!/public/assets/
+!/public/assets/**
+raw/
+*.pid
+__pycache__/
+*.pyc

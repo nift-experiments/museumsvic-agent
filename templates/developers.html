@@ -1,0 +1,13 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="text">
+@input('templates/partials/header.html')
+<main id="content" class="w narrow">
+  <p class="eyebrow">Data and interfaces</p>
+  <h1>Developers and API data</h1>
+  <p>Source: <code>https://collections.museumsvictoria.com.au/api</code> (items, specimens, species, articles; <code>perpage=100</code>). The documented public API limit is 20 requests per 10 seconds and access is geo-limited to Australia. This experiment paces smoothly below the limit, honours <code>Retry-After</code> and downloads metadata only.</p>
+  <p>Static records live at <code>/items/{id}</code>, <code>/specimens/{id}</code>, <code>/species/{id}</code> and <code>/articles/{id}</code>. Search JSON: <code>GET /api/search?q=&amp;family=&amp;category=&amp;discipline=&amp;collection=&amp;page=&amp;per_page=</code> (SQLite FTS5); health: <code>GET /api/health</code>.</p>
+  <p>Collection data CC0; curatorial text CC BY 4.0 unless stated; media rights vary and no binaries or remote media requests are included. <a href="/licences">Data and rights</a>.</p>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "http_pages": "ok",
+    "search_api": {
+      "total": 3390,
+      "returned": 5
+    },
+    "headless_search": {
+      "rendered_results": 20
+    }
+  },
+  "base": "http://127.0.0.1:18080",
+  "record": "/items/1481662",
+  "checked_at": "2026-12-20T19:44:33Z"
+}

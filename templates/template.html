@@ -1,0 +1,2 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body>@input('templates/partials/header.html')<main id="content" class="w"><h1>@if(d.t){$[html_escape(d.t)]} else {Museums Victoria Collections}</h1>@content</main>@input('templates/partials/footer.html')</body></html>

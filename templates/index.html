@@ -1,0 +1,13 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="home">
+@input('templates/partials/header.html')
+<main id="content" class="w">
+  <section class="hero"><p class="eyebrow">Museums Victoria · public collection metadata</p><h1>Explore the collection as static pages.</h1><p>Unofficial Nift Labs agent migration experiment publishing $[d.total] genuine records. Metadata only; no media binaries or remote images. Compact row-array contexts and lean templates reduce build and delivery cost while preserving the public record facts.</p><form class="row search" action="/search" method="get" role="search"><label class="sr" for="q">Search records</label><input id="q" name="q" type="search" placeholder="Search titles, registration numbers, taxonomy"><button>Search</button></form></section>
+  <h2>Collection families</h2>
+  <ul class="stats">@for(c : d.counts){<li><a href="$[attr_escape(c.url)]"><strong>$[c.count]</strong> $[html_escape(c.label)]</a></li>}</ul>
+  <p class="muted">Total published routes: $[d.total]. Built with Nift v4.18.0. Source: public Museums Victoria Collections API; snapshot pinned in verification records.</p>
+  <section class="box"><h2>Scope</h2><p>Static migration of public collection metadata routes. Not the official museum website; no private CMS content, no image binaries, no remote image requests and no endorsement is implied. See <a href="/about">about</a>, <a href="/licences">rights</a> and the <a href="https://collections.museumsvictoria.com.au/" rel="nofollow noreferrer">official Collections site</a>.</p></section>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>

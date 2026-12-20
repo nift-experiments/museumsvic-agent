@@ -1,0 +1,37 @@
+{
+  "events": [
+    "/root/repos/museumsvic-agent/.build/incremental-events/batch-2-revert-and-delete.json"
+  ],
+  "seconds": 21.035,
+  "stages": {
+    "prepare": {
+      "command": [
+        "/usr/bin/python3",
+        "/root/repos/museumsvic-agent/scripts/prepare.py",
+        "--changed",
+        "/root/repos/museumsvic-agent/.build/incremental-events/batch-2-revert-and-delete.json"
+      ],
+      "seconds": 7.391,
+      "stdout_tail": "{\"engine\":\"go\",\"events\":2,\"families\":{\"articles\":2414,\"items\":115478,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438217}\n",
+      "stderr_tail": "incremental update items/1481662\nincremental delete items/9900000001\n"
+    },
+    "nift_build": {
+      "command": [
+        "/root/bin/nift",
+        "build"
+      ],
+      "seconds": 13.585,
+      "stdout_tail": "built items/1481662\n    \u21b3 dependency changed: generated/data/routes/items/1481662.json\nbuilt index\n    \u21b3 dependency changed: generated/data/routes/index.json\nbuilt search\n    \u21b3 dependency changed: generated/data/routes/search.json\nbuilt about\n    \u21b3 dependency changed: generated/data/routes/about.json\nbuilt licences\n    \u21b3 dependency changed: generated/data/routes/licences.json\nbuilt collections\n    \u21b3 dependency changed: generated/data/routes/collections.json\nbuilt developers\n    \u21b3 dependency changed: generated/data/routes/developers.json\nbuilt aquarium\n    \u21b3 dependency changed: generated/data/routes/aquarium.json\nbuilt closewindow\n    \u21b3 dependency changed: generated/data/routes/closewindow.json\n\ud83d\udce6 9 files rebuilt successfully\ntime taken: 13.542084 seconds\n",
+      "stderr_tail": ""
+    },
+    "search_update": {
+      "command": [
+        "/usr/bin/python3",
+        "/root/repos/museumsvic-agent/scripts/update_search.py"
+      ],
+      "seconds": 0.059,
+      "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"update\": 1,\n    \"delete\": 1\n  },\n  \"seconds\": 0.012,\n  \"database\": \"/root/repos/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-20T19:41:38Z\"\n}\n",
+      "stderr_tail": ""
+    }
+  }
+}

@@ -1,0 +1,12 @@
+$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
+<body class="text">
+@input('templates/partials/header.html')
+<main id="content" class="w narrow">
+  <p class="eyebrow">Upstream alias</p>
+  <h1>Aquarium</h1>
+  <p>Upstream maps <code>/aquarium</code> to <code>/articles/15019</code>. <a href="/articles/15019">Continue to the Aquarium article</a>.</p>
+  <meta http-equiv="refresh" content="0; url=/articles/15019">
+@content
+</main>
+@input('templates/partials/footer.html')
+</body></html>
