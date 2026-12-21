@@ -2,7 +2,7 @@
 
 ## Scope and constraints
 
-This campaign optimised the existing agent Museums Victoria migration on the same full 1,438,209-record public API snapshot, using official **Nift v4.18.0** and **no Nift core changes**. The raw snapshot was re-acquired because the previous temporary host was deleted before retaining it; the new acquisition completed 14,384 API pages (4.966 GB gzip) and passed `--validate-only` in 92.99 s (1,438,209 unique records; 115,478 items, 1,318,776 specimens, 1,541 species, 2,414 articles). No media binaries were fetched, stored or hotlinked.
+This campaign optimised the existing agent Museums Victoria migration on the same full 1,438,209-record public API snapshot, using official **Nift v4.18.0** and **no Nift core changes**. The raw snapshot was re-acquired because the previous temporary host was deleted before retaining it; the new acquisition completed 14,384 API pages (221 MB gzip; ~4.97 GB uncompressed JSON) and passed `--validate-only` in 92.99 s (1,438,209 unique records; 115,478 items, 1,318,776 specimens, 1,541 species, 2,414 articles). No media binaries were fetched, stored or hotlinked.
 
 All numbers below are wall-clock measurements from one fresh Sydney Linode `g6-dedicated-4` (4 vCPU, 8 GiB RAM, 157 GB disk, AMD EPYC 7713, Ubuntu 24.04.5, kernel 6.8.0-155-generic). Baseline runs used 4 preparation workers and the original source; optimised runs used 8 workers and the optimised source. Nift used `build-threads: 4` in both. Peak RSS is GNU `/usr/bin/time -v` waited-child high-water RSS.
 

@@ -1,0 +1,40 @@
+validated items: 115478 records across 1155 pages
+validated specimens: 1318776 records across 13188 pages
+validated species: 1541 records across 16 pages
+validated articles: 2414 records across 25 pages
+{
+  "ok": true,
+  "problems": [],
+  "snapshot": 1438209,
+  "families": {
+    "items": {
+      "pages": 1155,
+      "valid_pages": 1155,
+      "records": 115478,
+      "unique_ids": 115478,
+      "bytes_gzip": 53719959
+    },
+    "specimens": {
+      "pages": 13188,
+      "valid_pages": 13188,
+      "records": 1318776,
+      "unique_ids": 1318776,
+      "bytes_gzip": 161684302
+    },
+    "species": {
+      "pages": 16,
+      "valid_pages": 16,
+      "records": 1541,
+      "unique_ids": 1541,
+      "bytes_gzip": 1257352
+    },
+    "articles": {
+      "pages": 25,
+      "valid_pages": 25,
+      "records": 2414,
+      "unique_ids": 2414,
+      "bytes_gzip": 4340068
+    }
+  },
+  "checked_at": "2026-12-21T01:33:09Z"
+}
