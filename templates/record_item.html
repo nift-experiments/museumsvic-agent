@@ -1,9 +1,0 @@
-$[p := "generated/data/routes/" + page.name + ".json"]$[d := inject(p)]@input('templates/partials/head.html')
-<body class="detail">
-@input('templates/partials/header.html')
-<main id="content" class="w">
-@input('templates/partials/record_agent.html')
-@content
-</main>
-@input('templates/partials/footer.html')
-</body></html>

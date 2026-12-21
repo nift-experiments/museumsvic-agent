@@ -1,0 +1,313 @@
+{
+  "prepare": {
+    "wall_s": 180.12,
+    "user_s": 453.28,
+    "sys_s": 153.85,
+    "max_rss_mib": 282.12109375
+  },
+  "nift-build": {
+    "wall_s": 496.72,
+    "user_s": 822.59,
+    "sys_s": 623.72,
+    "max_rss_mib": 1406.35546875
+  },
+  "search-build": {
+    "wall_s": 94.97999999999999,
+    "user_s": 82.89,
+    "sys_s": 7.33,
+    "max_rss_mib": 244.52734375
+  },
+  "verify": {
+    "wall_s": 162.14,
+    "user_s": 66.11,
+    "sys_s": 67.58,
+    "max_rss_mib": 1896.6328125
+  },
+  "noop-1": {
+    "wall_s": 13.16,
+    "user_s": 10.27,
+    "sys_s": 37.01,
+    "max_rss_mib": 478.60546875
+  },
+  "noop-2": {
+    "wall_s": 7.82,
+    "user_s": 10.2,
+    "sys_s": 17.59,
+    "max_rss_mib": 478.828125
+  },
+  "noop-3": {
+    "wall_s": 7.74,
+    "user_s": 10.15,
+    "sys_s": 17.82,
+    "max_rss_mib": 478.8203125
+  },
+  "incremental-verify": {
+    "wall_s": 59.95,
+    "user_s": 43.36,
+    "sys_s": 50.35,
+    "max_rss_mib": 2279.12890625
+  },
+  "noop_medians": {
+    "wall_s": 7.82,
+    "max_rss_mib": 478.828125
+  },
+  "sizes_bytes": {
+    "public": 5157059452,
+    "generated": 5997150275,
+    ".nift": 1427520693
+  },
+  "serving": {
+    "ab_record": {
+      "requests_per_second": 8000.48,
+      "time_per_request_ms": 2.5,
+      "failed": 0
+    },
+    "ab_css": {
+      "requests_per_second": 8915.44,
+      "time_per_request_ms": 5.608,
+      "failed": 0
+    },
+    "ab_search": {
+      "requests_per_second": 288.13,
+      "time_per_request_ms": 34.707,
+      "failed": 0
+    },
+    "wrk_record": {
+      "requests_per_second": "39690.52",
+      "transfer": "193.73MB",
+      "latency": "1.24ms    0.87ms  24.94ms   81.74%"
+    },
+    "wrk_search": {
+      "requests_per_second": "3840.12",
+      "transfer": "52.11MB",
+      "latency": "5.34ms    2.96ms  26.05ms   72.91%"
+    },
+    "search_cold_headers": "HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nDate: Mon, 21 Dec 2026 03:50:35 GMT\nContent-Type: application/json; charset=utf-8\nContent-Length: 13970\nConnection: keep-alive\nCache-Control: no-store\nX-Content-Type-Options: nosniff\nX-Search-Cache: miss\n\n",
+    "search_warm_headers": "HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nDate: Mon, 21 Dec 2026 03:50:35 GMT\nContent-Type: application/json; charset=utf-8\nContent-Length: 13970\nConnection: keep-alive\nCache-Control: no-store\nX-Content-Type-Options: nosniff\nX-Search-Cache: hit\n\n",
+    "search_rss": "    PID   RSS    VSZ CMD\n  35660 39616 2286920 python3 scripts/search_server.py --port 8090\n",
+    "browser": {
+      "ok": true,
+      "errors": [],
+      "checks": {
+        "http_pages": "ok",
+        "search_api": {
+          "total": 3390,
+          "returned": 5
+        },
+        "headless_search": "chromium unavailable; skipped"
+      },
+      "base": "http://127.0.0.1",
+      "record": "/items/1481662",
+      "checked_at": "2026-12-21T03:50:57Z"
+    }
+  },
+  "scenarios": {
+    "update": {
+      "time": {
+        "wall_s": 11.16,
+        "user_s": 11.44,
+        "sys_s": 21.16,
+        "max_rss_mib": 584.28125
+      },
+      "report": {
+        "events": [
+          ".build/scenario-events/update.json"
+        ],
+        "seconds": 11.114,
+        "stages": {
+          "prepare": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/prepare.py",
+              "--changed",
+              "/root/opt-src/museumsvic-agent/.build/scenario-events/update.json"
+            ],
+            "seconds": 0.727,
+            "stdout_tail": "{\"engine\":\"go\",\"events\":1,\"families\":{\"articles\":2414,\"items\":115478,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438217}\n",
+            "stderr_tail": "incremental update items/1481662\n"
+          },
+          "nift_build": {
+            "command": [
+              "/root/bin/nift",
+              "build"
+            ],
+            "seconds": 10.306,
+            "stdout_tail": "built items/1481662\n    \u21b3 dependency changed: generated/data/routes/items/1481662.json\n\ud83d\udce6 1 file rebuilt successfully\ntime taken: 10.26785 seconds\n",
+            "stderr_tail": ""
+          },
+          "search_update": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/update_search.py"
+            ],
+            "seconds": 0.081,
+            "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"update\": 1\n  },\n  \"seconds\": 0.009,\n  \"database\": \"/root/opt-src/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-21T03:51:19Z\"\n}\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    "revert": {
+      "time": {
+        "wall_s": 10.25,
+        "user_s": 11.23,
+        "sys_s": 20.56,
+        "max_rss_mib": 584.15625
+      },
+      "report": {
+        "events": [
+          ".build/scenario-events/revert.json"
+        ],
+        "seconds": 10.199,
+        "stages": {
+          "prepare": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/prepare.py",
+              "--changed",
+              "/root/opt-src/museumsvic-agent/.build/scenario-events/revert.json"
+            ],
+            "seconds": 0.625,
+            "stdout_tail": "{\"engine\":\"go\",\"events\":1,\"families\":{\"articles\":2414,\"items\":115478,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438217}\n",
+            "stderr_tail": "incremental update items/1481662\n"
+          },
+          "nift_build": {
+            "command": [
+              "/root/bin/nift",
+              "build"
+            ],
+            "seconds": 9.514,
+            "stdout_tail": "built items/1481662\n    \u21b3 dependency changed: generated/data/routes/items/1481662.json\n\ud83d\udce6 1 file rebuilt successfully\ntime taken: 9.490282 seconds\n",
+            "stderr_tail": ""
+          },
+          "search_update": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/update_search.py"
+            ],
+            "seconds": 0.059,
+            "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"update\": 1\n  },\n  \"seconds\": 0.004,\n  \"database\": \"/root/opt-src/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-21T03:51:29Z\"\n}\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    "add": {
+      "time": {
+        "wall_s": 12.07,
+        "user_s": 15.47,
+        "sys_s": 12.27,
+        "max_rss_mib": 692.76171875
+      },
+      "report": {
+        "events": [
+          ".build/scenario-events/add.json"
+        ],
+        "seconds": 12.027,
+        "stages": {
+          "prepare": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/prepare.py",
+              "--changed",
+              "/root/opt-src/museumsvic-agent/.build/scenario-events/add.json"
+            ],
+            "seconds": 1.137,
+            "stdout_tail": "{\"engine\":\"go\",\"events\":1,\"families\":{\"articles\":2414,\"items\":115479,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438218}\n",
+            "stderr_tail": "incremental add items/9900000002\n"
+          },
+          "nift_build": {
+            "command": [
+              "/root/bin/nift",
+              "build"
+            ],
+            "seconds": 10.787,
+            "stdout_tail": "built index\n    \u21b3 dependency changed: generated/data/routes/index.json\nbuilt search\n    \u21b3 dependency changed: generated/data/routes/search.json\nbuilt about\n    \u21b3 dependency changed: generated/data/routes/about.json\nbuilt licences\n    \u21b3 dependency changed: generated/data/routes/licences.json\nbuilt collections\n    \u21b3 dependency changed: generated/data/routes/collections.json\nbuilt developers\n    \u21b3 dependency changed: generated/data/routes/developers.json\nbuilt aquarium\n    \u21b3 dependency changed: generated/data/routes/aquarium.json\nbuilt closewindow\n    \u21b3 dependency changed: generated/data/routes/closewindow.json\nbuilt items/9900000002\n    \u21b3 page build metadata is missing\n\ud83d\udce6 9 files rebuilt successfully\ntime taken: 10.758739 seconds\n",
+            "stderr_tail": ""
+          },
+          "search_update": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/update_search.py"
+            ],
+            "seconds": 0.102,
+            "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"add\": 1\n  },\n  \"seconds\": 0.054,\n  \"database\": \"/root/opt-src/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-21T03:51:41Z\"\n}\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    "delete": {
+      "time": {
+        "wall_s": 12.86,
+        "user_s": 15.36,
+        "sys_s": 13.21,
+        "max_rss_mib": 701.296875
+      },
+      "report": {
+        "events": [
+          ".build/scenario-events/delete.json"
+        ],
+        "seconds": 12.809,
+        "stages": {
+          "prepare": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/prepare.py",
+              "--changed",
+              "/root/opt-src/museumsvic-agent/.build/scenario-events/delete.json"
+            ],
+            "seconds": 1.685,
+            "stdout_tail": "{\"engine\":\"go\",\"events\":1,\"families\":{\"articles\":2414,\"items\":115478,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438217}\n",
+            "stderr_tail": "incremental delete items/9900000002\n"
+          },
+          "nift_build": {
+            "command": [
+              "/root/bin/nift",
+              "build"
+            ],
+            "seconds": 11.061,
+            "stdout_tail": "built index\n    \u21b3 dependency changed: generated/data/routes/index.json\nbuilt search\n    \u21b3 dependency changed: generated/data/routes/search.json\nbuilt about\n    \u21b3 dependency changed: generated/data/routes/about.json\nbuilt licences\n    \u21b3 dependency changed: generated/data/routes/licences.json\nbuilt collections\n    \u21b3 dependency changed: generated/data/routes/collections.json\nbuilt developers\n    \u21b3 dependency changed: generated/data/routes/developers.json\nbuilt aquarium\n    \u21b3 dependency changed: generated/data/routes/aquarium.json\nbuilt closewindow\n    \u21b3 dependency changed: generated/data/routes/closewindow.json\n\ud83d\udce6 8 files rebuilt successfully\ntime taken: 11.020716 seconds\n",
+            "stderr_tail": ""
+          },
+          "search_update": {
+            "command": [
+              "/usr/bin/python3",
+              "/root/opt-src/museumsvic-agent/scripts/update_search.py"
+            ],
+            "seconds": 0.062,
+            "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"delete\": 1\n  },\n  \"seconds\": 0.009,\n  \"database\": \"/root/opt-src/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-21T03:51:54Z\"\n}\n",
+            "stderr_tail": ""
+          }
+        }
+      }
+    },
+    "template-edit": {
+      "time": {
+        "wall_s": 486.88,
+        "user_s": 861.27,
+        "sys_s": 508.46,
+        "max_rss_mib": 1060.95703125
+      },
+      "report": null
+    },
+    "template-restore": {
+      "time": {
+        "wall_s": 500.03,
+        "user_s": 870.72,
+        "sys_s": 520.07,
+        "max_rss_mib": 1437.35546875
+      },
+      "report": null
+    },
+    "fully-dirty": {
+      "time": {
+        "wall_s": 525.21,
+        "user_s": 840.13,
+        "sys_s": 717.19,
+        "max_rss_mib": 1518.11328125
+      },
+      "report": null
+    }
+  }
+}

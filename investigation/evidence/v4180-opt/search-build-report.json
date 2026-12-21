@@ -1,0 +1,13 @@
+{
+  "database": "/root/opt-src/museumsvic-agent/generated/search.sqlite",
+  "bytes": 1615499264,
+  "records": 1438209,
+  "families": {
+    "items": 115478,
+    "specimens": 1318776,
+    "species": 1541,
+    "articles": 2414
+  },
+  "seconds": 94.881,
+  "schema": "records + contentless FTS5 (contentless_delete=1) + facet table"
+}

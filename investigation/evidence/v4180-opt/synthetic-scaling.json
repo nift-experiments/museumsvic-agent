@@ -1,0 +1,26 @@
+{
+  "1m": {
+    "wall_s": 247.396181,
+    "user_s": 280.68,
+    "sys_s": 392.35,
+    "max_rss_mib": 866.0,
+    "public_bytes": 295010476,
+    "nift_bytes": 931000823
+  },
+  "2m": {
+    "wall_s": 537.954518,
+    "user_s": 570.11,
+    "sys_s": 819.93,
+    "max_rss_mib": 1719.3,
+    "public_bytes": 590010476,
+    "nift_bytes": 1862000823
+  },
+  "3m": {
+    "wall_s": 826.727099,
+    "user_s": 849.37,
+    "sys_s": 1242.24,
+    "max_rss_mib": 2580.5,
+    "public_bytes": 885010476,
+    "nift_bytes": 2793000823
+  }
+}

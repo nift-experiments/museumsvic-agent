@@ -140,7 +140,8 @@ def main() -> None:
     check(f"{marker}_UPDATE" in json.dumps(ctx_u), "updated summary missing in context")
     check(marker in out_text(rid), "update marker missing in rebuilt record output")
     check(f'href="/items/{other_id.split("/")[1]}"' in out_text(rid) and other_id in out_text(rid), "related record link missing after relationship update")
-    check(marker in " ".join(json.dumps(m) for m in ctx_u.get("media", [])), "media metadata update missing in context")
+    media_ctx = ctx_u.get("media", ctx_u.get("mr", []))
+    check(marker in " ".join(json.dumps(m) for m in media_ctx), "media metadata update missing in context")
     if media_marker:
         check(media_marker in out_text(rid), "media caption marker missing in output")
     check((PUBLIC / f"{synth_id}.html").is_file(), "added record output missing")
@@ -186,6 +187,9 @@ def main() -> None:
 
     # ---- Invalid event must fail without silently succeeding ----
     bad = events_dir / "invalid-missing-update.json"
+    ghost = GEN / "data" / "routes" / "items" / "9876543210.json"
+    if ghost.exists():
+        ghost.unlink()
     api_events(bad, [{"op": "update", "record": {"id": "items/9876543210", "recordType": "item", "displayTitle": "ghost"}}])
     cmd = [sys.executable, str(ROOT / "scripts" / "incremental.py"), "--event", str(bad), "--skip-build", "--skip-search"]
     env = os.environ.copy()

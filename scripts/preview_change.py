@@ -34,7 +34,7 @@ def main() -> None:
     fam = {"item": "items", "specimen": "specimens", "article": "articles"}.get(fam, fam)
     if not fam and "/" in str(ev["record"].get("id", "")):
         fam = ev["record"]["id"].split("/")[0]
-    tpl = {"items": "templates/record_item.html", "specimens": "templates/record_specimen.html", "species": "templates/record_species.html", "articles": "templates/record_article.html"}[fam]
+    tpl = "templates/record.html"
     work = ROOT / ".build" / "preview-work"
     if work.exists():
         shutil.rmtree(work)

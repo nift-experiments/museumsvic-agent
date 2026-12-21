@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "batch_1": {
+      "seconds": 12.667
+    },
+    "search_batch_1": {
+      "total": 1438210
+    },
+    "batch_2": {
+      "seconds": 19.021
+    },
+    "search_batch_2": {
+      "total": 1438209
+    },
+    "invalid_event": {
+      "failed_as_expected": true
+    }
+  },
+  "record": "items/1481662",
+  "seconds": 31.688
+}

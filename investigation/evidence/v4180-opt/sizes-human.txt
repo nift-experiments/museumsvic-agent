@@ -1,0 +1,3 @@
+6.0G	public
+8.8G	generated
+5.9G	.nift

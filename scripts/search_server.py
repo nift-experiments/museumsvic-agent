@@ -6,7 +6,8 @@ search engine with its own resource limits. This tiny threaded service is
 adequate for the migration experiment and local preview checks.
 """
 from __future__ import annotations
-import argparse, json, re, sqlite3, threading, time, urllib.parse
+import argparse, json, os, re, sqlite3, threading, time, urllib.parse
+from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -17,6 +18,10 @@ TOKEN_RE = re.compile(r"[\w\u00c0-\uffff]+", re.UNICODE)
 FILTER_COLS = {"category": "category", "discipline": "discipline", "scientific_group": "scientific_group"}
 _local = threading.local()
 _db_path = str(DB)
+_cache_lock = threading.Lock()
+_cache = OrderedDict()
+_cache_version = None
+CACHE_MAX = 512
 
 
 def get_conn() -> sqlite3.Connection:
@@ -25,7 +30,7 @@ def get_conn() -> sqlite3.Connection:
         conn = sqlite3.connect(f"file:{_db_path}?mode=ro", uri=True, check_same_thread=False, timeout=10)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA query_only=ON")
-        conn.execute("PRAGMA cache_size=-40000")
+        conn.execute("PRAGMA cache_size=-16000")
         _local.conn = conn
     return conn
 
@@ -100,8 +105,42 @@ def search(params: dict[str, str]) -> tuple[int, dict]:
     }
 
 
+def db_version() -> tuple:
+    try:
+        st = os.stat(_db_path)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return (0, 0)
+
+
+def cache_get(key: tuple, version: tuple):
+    global _cache_version
+    with _cache_lock:
+        if version != _cache_version:
+            _cache.clear()
+            _cache_version = version
+        val = _cache.get(key)
+        if val is not None:
+            _cache.move_to_end(key)
+        return val
+
+
+def cache_put(key: tuple, version: tuple, value: bytes) -> None:
+    global _cache_version
+    with _cache_lock:
+        if version != _cache_version:
+            _cache.clear()
+            _cache_version = version
+        _cache[key] = value
+        _cache.move_to_end(key)
+        while len(_cache) > CACHE_MAX:
+            _cache.popitem(last=False)
+
+
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     server_version = "MVSearch/1.0"
+    disable_nagle_algorithm = True
 
     def log_message(self, fmt: str, *args) -> None:
         if getattr(self.server, "verbose", False):
@@ -133,13 +172,36 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(503, {"error": str(exc)})
             return
         if parsed.path in ("/api/search", "/api/search/"):
+            key = tuple(sorted(params.items()))
+            version = db_version()
+            cached = cache_get(key, version)
+            if cached is not None:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(cached)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("X-Search-Cache", "hit")
+                self.end_headers()
+                self.wfile.write(cached)
+                return
             try:
                 status, body = search(params)
             except sqlite3.OperationalError as exc:
                 status, body = 503, {"error": f"search database unavailable: {exc}"}
             except Exception as exc:
                 status, body = 500, {"error": "search failed", "detail": str(exc)}
-            self.send_json(status, body)
+            data = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            if status == 200:
+                cache_put(key, version, data)
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Search-Cache", "miss" if status == 200 else "none")
+            self.end_headers()
+            self.wfile.write(data)
             return
         self.send_json(404, {"error": "not found"})
 
@@ -155,6 +217,7 @@ def main() -> None:
     _db_path = str(a.db)
     srv = ThreadingHTTPServer((a.bind, a.port), Handler)
     srv.daemon_threads = True
+    srv.request_queue_size = 256
     srv.verbose = a.verbose
     print(f"MV search service listening on http://{a.bind}:{a.port} (db {_db_path})", flush=True)
     srv.serve_forever()

@@ -7,8 +7,8 @@ Unofficial Nift Labs **agent-maintained, compact** migration of the public Museu
 - **1,438,209 genuine public API records**: 115,478 items, 1,318,776 specimens, 1,541 species profiles, 2,414 articles.
 - Same public record route surface as the faithful migration: `/items/{id}`, `/specimens/{id}`, `/species/{id}`, `/articles/{id}`, plus `/`, `/collections`, `/developers`, `/search`, `/about`, `/licences`, `/aquarium`, `/closewindow`.
 - Every public metadata fact is preserved, but the architecture is deliberately compact:
-  - record contexts are **compact row arrays** (`x`: `[label, value]` rows; compact media and related arrays) rather than rich nested objects with many default keys;
-  - one shared lean record template/partial and a small CSS payload;
+  - record contexts are **compact strings** (`x`: preformatted `Label: value` facts; `media`: `[display text, external link]` rows; `rel`: link rows) rather than rich nested objects with many default keys;
+  - one self-contained shared record template (`templates/record.html`, no per-page partial parses) and a small CSS payload;
   - fewer client/Search UI bytes while retaining FTS search isolation and all filters.
 - Media binaries are never fetched, stored, rehosted or hotlinked; only metadata and rights statements are published. See [docs/DATA-AND-RIGHTS.md](docs/DATA-AND-RIGHTS.md).
 - Incremental change sets support update/add/delete, relationships and media metadata, search facet updates, exact rollback, and **isolated preview** (`scripts/preview_change.py`) that renders a changed record in a temporary Nift project without modifying the live project.
@@ -21,14 +21,14 @@ public API JSON pages (gzip)          [data outside git]
         ▼
 Go preparation engine (scripts/prepare_go)
   full import / incremental change sets
-  ├─ generated/data/routes/{family}/{id}.json   compact record facts x[] + media/related rows
+  ├─ generated/data/routes/{family}/{id}.json   compact record facts x + media/related rows
   ├─ generated/search/{family}.jsonl            search source
   ├─ .nift/tracked.json                         Nift route registry
   ├─ generated/routes.jsonl                     route audit surface
   └─ generated/changes.jsonl                    incremental search change feed
         │
-        ├─ Nift v4.18.0 → public/{family}/{id}.html + public/assets/agent.css (lean template)
-        └─ build_search.py → generated/search.sqlite (SQLite FTS5 + facets)
+        ├─ Nift v4.18.0 → public/{family}/{id}.html + public/assets/agent.css (self-contained template)
+        └─ build_search.py → generated/search.sqlite (contentless SQLite FTS5 + facets)
                                └─ search_server.py → /api/search
 ```
 
@@ -61,6 +61,6 @@ NIFT_BIN=/root/bin/nift python3 scripts/preview_change.py --event events/example
 Collection data CC0; curatorial text CC BY 4.0 unless stated; media individually licensed and never redistributed. See [docs/DATA-AND-RIGHTS.md](docs/DATA-AND-RIGHTS.md). Always consult the [official Collections site](https://collections.museumsvictoria.com.au/); this experiment implies no endorsement.
 
 
-## Measured results (v4.18.0)
+## Measured results (optimised v4.18.0)
 
-See [investigation/BENCHMARKS.md](investigation/BENCHMARKS.md) and `investigation/evidence/v4180/`. Summary: 1,438,209 genuine records; Go preparation 217.86 s, Nift full render 855.86 s, search index 92.98 s, complete pipeline 1166.70 s; steady warm no-op 8.08 s; published output 5.83 GB; all verification checks passed.
+See [docs/OPTIMISATION.md](docs/OPTIMISATION.md) and `investigation/evidence/v4180/`. Summary on the same 1,438,209-record snapshot: Go preparation 180.12 s, Nift full render 496.72 s, search index 94.98 s, complete pipeline 771.82 s; steady warm no-op 7.82 s; published output 5.16 GB; Nift peak RSS 1,406 MiB; all verification checks passed. Baseline-to-optimised comparisons and remaining target gaps are in the report.

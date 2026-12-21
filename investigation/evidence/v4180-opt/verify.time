@@ -1,0 +1,23 @@
+	Command being timed: "python3 scripts/verify.py --sample 100 --raw /root/data/mv/raw --report /root/out/opt-agent/verification.json"
+	User time (seconds): 66.11
+	System time (seconds): 67.58
+	Percent of CPU this job got: 82%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:42.14
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1942152
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 35535
+	Minor (reclaiming a frame) page faults: 804248
+	Voluntary context switches: 172764
+	Involuntary context switches: 503
+	Swaps: 0
+	File system inputs: 4866008
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

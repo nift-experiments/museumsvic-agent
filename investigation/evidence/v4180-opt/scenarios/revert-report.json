@@ -1,0 +1,37 @@
+{
+  "events": [
+    ".build/scenario-events/revert.json"
+  ],
+  "seconds": 10.199,
+  "stages": {
+    "prepare": {
+      "command": [
+        "/usr/bin/python3",
+        "/root/opt-src/museumsvic-agent/scripts/prepare.py",
+        "--changed",
+        "/root/opt-src/museumsvic-agent/.build/scenario-events/revert.json"
+      ],
+      "seconds": 0.625,
+      "stdout_tail": "{\"engine\":\"go\",\"events\":1,\"families\":{\"articles\":2414,\"items\":115478,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438217}\n",
+      "stderr_tail": "incremental update items/1481662\n"
+    },
+    "nift_build": {
+      "command": [
+        "/root/bin/nift",
+        "build"
+      ],
+      "seconds": 9.514,
+      "stdout_tail": "built items/1481662\n    \u21b3 dependency changed: generated/data/routes/items/1481662.json\n\ud83d\udce6 1 file rebuilt successfully\ntime taken: 9.490282 seconds\n",
+      "stderr_tail": ""
+    },
+    "search_update": {
+      "command": [
+        "/usr/bin/python3",
+        "/root/opt-src/museumsvic-agent/scripts/update_search.py"
+      ],
+      "seconds": 0.059,
+      "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"update\": 1\n  },\n  \"seconds\": 0.004,\n  \"database\": \"/root/opt-src/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-21T03:51:29Z\"\n}\n",
+      "stderr_tail": ""
+    }
+  }
+}

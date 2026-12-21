@@ -31,4 +31,5 @@ def ensure_binary() -> None:
 
 if __name__ == "__main__":
     ensure_binary()
+    os.environ.setdefault("GOGC", "400")
     os.execv(str(BIN), [str(BIN), "--root", str(ROOT), "--mode", MODE, *sys.argv[1:]])

@@ -1,0 +1,64 @@
+{
+  "ok": true,
+  "errors": [],
+  "error_count": 0,
+  "seconds": 151.815,
+  "meta": {
+    "routes": 1438209,
+    "families": {
+      "articles": 2414,
+      "items": 115478,
+      "species": 1541,
+      "specimens": 1318776
+    },
+    "mode": "agent"
+  },
+  "checks": {
+    "raw": {
+      "snapshot_total": 1438209,
+      "pages": {
+        "items": 1155,
+        "specimens": 13188,
+        "species": 16,
+        "articles": 25
+      },
+      "complete_pages": true
+    },
+    "tracked_pages": 1438217,
+    "routes": {
+      "total": 1438217,
+      "families": {
+        "items": 115478,
+        "specimens": 1318776,
+        "species": 1541,
+        "articles": 2414,
+        "pages": 8
+      }
+    },
+    "filesystem": {
+      "missing_contexts": 0,
+      "missing_outputs": 0,
+      "empty_outputs": 0
+    },
+    "deep_sample": {
+      "checked": 400,
+      "title_mismatches": [],
+      "notice_missing": [],
+      "remote_media": []
+    },
+    "search_db": {
+      "bytes": 1615499264,
+      "records": 1438209,
+      "families": {
+        "articles": 2414,
+        "items": 115478,
+        "species": 1541,
+        "specimens": 1318776
+      },
+      "fts_rows": 1438209,
+      "integrity": "ok",
+      "sample_query": "Apple"
+    }
+  },
+  "sampled_records": 400
+}

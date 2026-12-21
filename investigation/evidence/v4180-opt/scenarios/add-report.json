@@ -1,0 +1,37 @@
+{
+  "events": [
+    ".build/scenario-events/add.json"
+  ],
+  "seconds": 12.027,
+  "stages": {
+    "prepare": {
+      "command": [
+        "/usr/bin/python3",
+        "/root/opt-src/museumsvic-agent/scripts/prepare.py",
+        "--changed",
+        "/root/opt-src/museumsvic-agent/.build/scenario-events/add.json"
+      ],
+      "seconds": 1.137,
+      "stdout_tail": "{\"engine\":\"go\",\"events\":1,\"families\":{\"articles\":2414,\"items\":115479,\"species\":1541,\"specimens\":1318776},\"mode\":\"incremental\",\"routes\":1438218}\n",
+      "stderr_tail": "incremental add items/9900000002\n"
+    },
+    "nift_build": {
+      "command": [
+        "/root/bin/nift",
+        "build"
+      ],
+      "seconds": 10.787,
+      "stdout_tail": "built index\n    \u21b3 dependency changed: generated/data/routes/index.json\nbuilt search\n    \u21b3 dependency changed: generated/data/routes/search.json\nbuilt about\n    \u21b3 dependency changed: generated/data/routes/about.json\nbuilt licences\n    \u21b3 dependency changed: generated/data/routes/licences.json\nbuilt collections\n    \u21b3 dependency changed: generated/data/routes/collections.json\nbuilt developers\n    \u21b3 dependency changed: generated/data/routes/developers.json\nbuilt aquarium\n    \u21b3 dependency changed: generated/data/routes/aquarium.json\nbuilt closewindow\n    \u21b3 dependency changed: generated/data/routes/closewindow.json\nbuilt items/9900000002\n    \u21b3 page build metadata is missing\n\ud83d\udce6 9 files rebuilt successfully\ntime taken: 10.758739 seconds\n",
+      "stderr_tail": ""
+    },
+    "search_update": {
+      "command": [
+        "/usr/bin/python3",
+        "/root/opt-src/museumsvic-agent/scripts/update_search.py"
+      ],
+      "seconds": 0.102,
+      "stdout_tail": "{\n  \"ok\": true,\n  \"changes\": {\n    \"add\": 1\n  },\n  \"seconds\": 0.054,\n  \"database\": \"/root/opt-src/museumsvic-agent/generated/search.sqlite\",\n  \"applied_at\": \"2026-12-21T03:51:41Z\"\n}\n",
+      "stderr_tail": ""
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "errors": [],
+  "records_checked": 91,
+  "missing_field_occurrences": 0,
+  "families": {
+    "items": {
+      "checked": 25,
+      "missing_field_occurrences": 0,
+      "examples": []
+    },
+    "specimens": {
+      "checked": 25,
+      "missing_field_occurrences": 0,
+      "examples": []
+    },
+    "species": {
+      "checked": 16,
+      "missing_field_occurrences": 0,
+      "examples": []
+    },
+    "articles": {
+      "checked": 25,
+      "missing_field_occurrences": 0,
+      "examples": []
+    }
+  },
+  "upstream_routes": {
+    "items": "/items/{id}",
+    "specimens": "/specimens/{id}",
+    "species": "/species/{id}",
+    "articles": "/articles/{id}"
+  },
+  "seconds": 0.93,
+  "method": "Sample first raw record from evenly spaced API pages per family; compare normalized values in JSON contexts and rendered page HTML."
+}

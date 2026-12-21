@@ -13,18 +13,20 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"runtime/pprof"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
 var (
 	families       = []string{"items", "specimens", "species", "articles"}
 	familyLabels   = map[string]string{"items": "Items", "specimens": "Specimens", "species": "Species", "articles": "Articles"}
-	familyTemplate = map[string]string{"items": "templates/record_item.html", "specimens": "templates/record_specimen.html", "species": "templates/record_species.html", "articles": "templates/record_article.html"}
+	familyTemplate = map[string]string{"items": "templates/record.html", "specimens": "templates/record.html", "species": "templates/record.html", "articles": "templates/record.html"}
 	tagRE          = regexp.MustCompile(`(?is)<[^>]*>`)
 	scriptRE       = regexp.MustCompile(`(?is)<(script|style)[^>]*>.*?</(script|style)\s*>`)
 	hrefRE         = regexp.MustCompile(`(?is)\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))`)
@@ -81,12 +83,37 @@ func stripTags(s string) string {
 	return strings.Join(strings.Fields(html.UnescapeString(s)), " ")
 }
 
+func cleanString(s string) string {
+	if s == "" {
+		return ""
+	}
+	if strings.Contains(s, "<") {
+		return stripTags(s)
+	}
+	if strings.Contains(s, "&") {
+		s = html.UnescapeString(s)
+	}
+	if !strings.ContainsAny(s, "\n\r\t\v\f") && !strings.Contains(s, "  ") && strings.TrimSpace(s) == s {
+		nonASCII := false
+		for i := 0; i < len(s); i++ {
+			if s[i] >= 0x80 {
+				nonASCII = true
+				break
+			}
+		}
+		if !nonASCII || strings.IndexFunc(s, func(r rune) bool { return r != ' ' && unicode.IsSpace(r) }) < 0 {
+			return s
+		}
+	}
+	return strings.Join(strings.Fields(s), " ")
+}
+
 func clean(v any) string {
 	switch x := v.(type) {
 	case nil:
 		return ""
 	case string:
-		return stripTags(x)
+		return cleanString(x)
 	case []any:
 		parts := make([]string, 0, len(x))
 		for _, y := range x {
@@ -287,6 +314,60 @@ func cleanMedia(v any) []any {
 	return out
 }
 
+func int64Val(v any) int64 {
+	switch x := v.(type) {
+	case int64:
+		return x
+	case int:
+		return int64(x)
+	case float64:
+		return int64(x)
+	case json.Number:
+		n, _ := x.Int64()
+		return n
+	}
+	return 0
+}
+
+func mediaRows(v any) []any {
+	out := []any{}
+	for _, raw := range vals(v) {
+		m := asMap(raw)
+		if m == nil {
+			continue
+		}
+		parts := []string{}
+		addPart := func(label, val string) {
+			if strings.TrimSpace(val) != "" {
+				if label != "" {
+					parts = append(parts, label+": "+val)
+				} else {
+					parts = append(parts, val)
+				}
+			}
+		}
+		addPart("Type", str(m, "type"))
+		addPart("Media identifier", str(m, "id"))
+		addPart("", str(m, "caption"))
+		addPart("Alternative text", str(m, "alt"))
+		addPart("Creator", strings.Join(listStrings(m["creators"]), "; "))
+		addPart("Source", strings.Join(listStrings(m["sources"]), "; "))
+		addPart("Rights statement", str(m, "rights"))
+		if lic := asMap(m["licence"]); lic != nil {
+			addPart("Licence", str(lic, "name"))
+		}
+		if w, h := int64Val(m["width"]), int64Val(m["height"]); w > 0 && h > 0 {
+			parts = append(parts, fmt.Sprintf("%d × %d px", w, h))
+		}
+		link := ""
+		if typ := str(m, "type"); typ == "uri" || typ == "link" {
+			link = str(m, "link")
+		}
+		out = append(out, []string{strings.Join(parts, " · "), link})
+	}
+	return out
+}
+
 var labelOverrides = map[string]string{
 	"isdFormat": "ISD format", "isdLanguage": "ISD language", "isdDescriptionOfContent": "ISD description of content", "isdPeopleDepicted": "ISD people depicted",
 	"objectName": "Object name", "objectSummary": "Object summary", "physicalDescription": "Physical description", "registrationNumber": "Registration number",
@@ -339,16 +420,31 @@ func humanLabel(key string) string {
 	return strings.Join(strings.Fields(string(out)), " ")
 }
 
-func fieldRows(m map[string]any, exclude map[string]bool, skipMaps bool) [][]string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		if !exclude[k] {
+var fieldKeyMu sync.Mutex
+var fieldKeyCache = map[string][]string{}
+
+func sortedRawKeys(fam string, m map[string]any) []string {
+	fieldKeyMu.Lock()
+	defer fieldKeyMu.Unlock()
+	keys := fieldKeyCache[fam]
+	if keys == nil || len(m) > len(keys) {
+		keys = make([]string, 0, len(m))
+		for k := range m {
 			keys = append(keys, k)
 		}
+		sort.Strings(keys)
+		fieldKeyCache[fam] = keys
 	}
-	sort.Strings(keys)
+	return keys
+}
+
+func fieldRows(fam string, m map[string]any, exclude map[string]bool, skipMaps bool) [][]string {
+	keys := sortedRawKeys(fam, m)
 	out := [][]string{}
 	for _, k := range keys {
+		if exclude[k] {
+			continue
+		}
 		v := m[k]
 		if isEmpty(v) {
 			continue
@@ -490,19 +586,29 @@ func metaDescription(m map[string]any, fam string) string {
 }
 
 func applyDefaults(ctx map[string]any, fam string) {
-	emptyRows := func() []any { return []any{} }
-	emptyStrs := func() []any { return []any{} }
-	commonStr := []string{"cat", "disc", "type", "reg", "object_name", "summary", "physical", "inscription", "significance", "isd_content", "acq", "ack", "location", "type_status", "identified_by", "date_identified", "qualifier", "qualifier_rank", "count", "clutch", "sex", "stage", "scientific_group", "animal_type", "animal_sub_type", "maximum_size", "diet", "fast_fact", "habitat", "distribution", "biology", "general_description", "brief_id", "hazards", "endemicity", "commercial", "flight_start", "flight_end", "year_written", "content_summary", "web", "model_scale", "shape", "tax_name", "common_name", "tax_author", "content_html"}
-	for _, k := range commonStr {
+	scalars := []string{}
+	arrays := []string{}
+	switch fam {
+	case "items":
+		scalars = []string{"cat", "disc", "type", "reg", "object_name", "summary", "physical", "inscription", "significance", "isd_content", "acq", "ack", "location"}
+		arrays = []string{"collections", "areas", "classifications", "keywords", "brands", "assoc", "dims", "related", "fields"}
+	case "specimens":
+		scalars = []string{"disc", "type", "reg", "scientific_group", "summary", "isd_content", "type_status", "count", "sex", "stage", "identified_by", "date_identified", "acq", "ack", "location", "tax_name", "common_name", "tax_author"}
+		arrays = []string{"collections", "areas", "classifications", "keywords", "storages", "event", "site", "tax_ranks", "related", "fields"}
+	case "species":
+		scalars = []string{"cat", "disc", "type", "animal_type", "animal_sub_type", "endemicity", "fast_fact", "general_description", "biology", "habitat", "distribution", "hazards", "diet", "maximum_size", "commercial", "year_written", "tax_name", "common_name", "tax_author"}
+		arrays = []string{"habitats", "authors", "depths", "water_column_locations", "colours", "conservation_statuses", "tax_ranks", "related", "fields"}
+	case "articles":
+		scalars = []string{"type", "year_written", "content_summary", "content_html"}
+		arrays = []string{"types", "authors", "contributors", "keywords", "localities", "related", "fields"}
+	}
+	for _, k := range scalars {
 		ctx[k] = ""
 	}
-	for _, k := range []string{"collections", "areas", "classifications", "keywords", "habitats", "diet_categories", "conservation_statuses", "where_to_look", "when_active", "plants", "depths", "water_column_locations", "colours", "localities", "types", "model_names", "related_item_ids", "assoc", "dims", "storages", "event", "site", "tax_ranks", "authors", "contributors", "brands", "related", "fields"} {
-		_ = emptyRows
-		_ = emptyStrs
+	for _, k := range arrays {
 		ctx[k] = []any{}
 	}
 }
-
 func buildRecord(m map[string]any, fam, mode string) (map[string]any, map[string]any, error) {
 	rid, num, ok := recordID(m, fam)
 	if !ok {
@@ -530,7 +636,9 @@ func buildRecord(m map[string]any, fam, mode string) (map[string]any, map[string
 		"url": "/" + rid, "t": title, "title_html": titleHTML, "m": metaDescription(m, fam),
 		"licence": lic, "mod": str(m, "dateModified"), "media": cleanMedia(m["media"]),
 	}
-	applyDefaults(ctx, fam)
+	if mode == "faithful" {
+		applyDefaults(ctx, fam)
+	}
 	set := func(k string, v any) {
 		if isEmpty(v) {
 			return
@@ -705,7 +813,7 @@ func buildRecord(m map[string]any, fam, mode string) (map[string]any, map[string
 	for _, k := range []string{"category", "discipline", "type", "registrationNumber", "objectName", "objectSummary", "physicalDescription", "inscription", "significance", "isdDescriptionOfContent", "acquisitionInformation", "acknowledgement", "museumLocation", "typeStatus", "identifiedBy", "dateIdentified", "qualifier", "qualifierRank", "numberOfSpecimens", "clutchSize", "sex", "stageOrAge", "scientificGroup", "animalType", "animalSubType", "maximumSize", "diet", "fastFact", "habitat", "distribution", "biology", "generalDescription", "briefId", "hazards", "endemicity", "commercial", "flightStart", "flightEnd", "yearWritten", "web", "modelScale", "shape", "collectionNames", "collectingAreas", "classifications", "keywords", "habitats", "dietCategories", "conservationStatuses", "whereToLook", "whenActive", "plants", "depths", "waterColumnLocations", "colours", "localities", "types"} {
 		exclude[k] = true
 	}
-	if rows := fieldRows(m, exclude, true); len(rows) > 0 {
+	if rows := fieldRows(fam, m, exclude, true); len(rows) > 0 {
 		ctx["fields"] = rows
 	}
 
@@ -758,22 +866,50 @@ func buildRecord(m map[string]any, fam, mode string) (map[string]any, map[string
 	}
 	if mode == "agent" {
 		ctx = compactAgentContext(ctx, fam)
+	} else {
+		ctx["facts"] = faithfulFacts(ctx, fam)
+		if lic, ok := ctx["licence"].(map[string]any); ok {
+			ctx["ln"], _ = lic["name"].(string)
+			ctx["lu"], _ = lic["uri"].(string)
+		}
+		ctx["hln"] = ctx["ln"] != ""
+		ctx["hlu"] = ctx["lu"] != ""
+		ctx["mr"] = mediaRows(ctx["media"])
+		delete(ctx, "media")
+		ctx["hm"] = len(ctx["mr"].([]any)) > 0
+		ctx["mc"] = len(ctx["mr"].([]any))
+		if rel, ok := ctx["related"].([][]string); ok {
+			ctx["hr"] = len(rel) > 0
+		} else {
+			ctx["hr"] = false
+		}
+		keep := map[string]bool{"f": true, "fl": true, "id": true, "num": true, "rid": true, "url": true, "t": true, "title_html": true, "m": true, "licence": true, "mod": true, "related": true, "mr": true, "hm": true, "mc": true, "hr": true, "ln": true, "lu": true, "hln": true, "hlu": true, "cat": true, "disc": true, "reg": true, "scientific_group": true, "animal_type": true, "animal_sub_type": true, "endemicity": true, "types": true, "year_written": true, "summary": true, "physical": true, "inscription": true, "significance": true, "isd_content": true, "general_description": true, "biology": true, "habitat": true, "distribution": true, "hazards": true, "fast_fact": true, "content_summary": true, "content_html": true, "facts": true}
+		for k := range ctx {
+			if !keep[k] {
+				delete(ctx, k)
+			}
+		}
 	}
 	return ctx, search, nil
 }
 
 func compactAgentContext(c map[string]any, fam string) map[string]any {
+	licName, licURI := "", ""
+	if lic, ok := c["licence"].(map[string]any); ok {
+		licName, _ = lic["name"].(string)
+		licURI, _ = lic["uri"].(string)
+	}
 	out := map[string]any{
 		"f": fam, "fl": c["fl"], "id": c["id"], "num": c["num"], "rid": c["rid"],
 		"url": c["url"], "t": c["t"], "th": c["title_html"], "m": c["m"],
-		"licence": c["licence"], "mod": c["mod"], "bh": c["content_html"], "x": []any{}, "rel": []any{}, "media": []any{},
+		"ln": licName, "lu": licURI, "mod": c["mod"], "bh": c["content_html"], "x": []any{}, "rel": []any{}, "media": []any{},
 	}
 	if bh, ok := c["content_html"]; !ok {
 		out["bh"] = ""
 	} else {
 		out["bh"] = bh
 	}
-	x := [][]string{}
+	lines := []string{}
 	add := func(label string, v any) {
 		if isEmpty(v) {
 			return
@@ -781,27 +917,22 @@ func compactAgentContext(c map[string]any, fam string) map[string]any {
 		switch val := v.(type) {
 		case string:
 			if strings.TrimSpace(val) != "" {
-				x = append(x, []string{label, val})
+				lines = append(lines, label+": "+val)
 			}
 		case []string:
 			if len(val) > 0 {
-				x = append(x, []string{label, strings.Join(val, "; ")})
+				lines = append(lines, label+": "+strings.Join(val, "; "))
 			}
 		case [][]string:
 			for _, row := range val {
 				cleanRow := []string{}
-				for i, cell := range row {
-					if cell == "" {
-						continue
-					}
-					if i == 0 && label != "Additional detail" {
-						cleanRow = append(cleanRow, cell)
-					} else {
+				for _, cell := range row {
+					if cell != "" {
 						cleanRow = append(cleanRow, cell)
 					}
 				}
 				if len(cleanRow) > 0 {
-					x = append(x, []string{label, strings.Join(cleanRow, " — ")})
+					lines = append(lines, label+": "+strings.Join(cleanRow, " — "))
 				}
 			}
 		}
@@ -836,7 +967,7 @@ func compactAgentContext(c map[string]any, fam string) map[string]any {
 	} {
 		add(p[1], c[p[0]])
 	}
-	out["x"] = x
+	out["x"] = strings.Join(lines, "\n")
 	media := []any{}
 	if list, ok := c["media"].([]any); ok {
 		for _, raw := range list {
@@ -845,11 +976,16 @@ func compactAgentContext(c map[string]any, fam string) map[string]any {
 				continue
 			}
 			lic := asMap(m["licence"])
-			media = append(media, []any{
-				str(m, "type"), str(m, "id"), str(m, "caption"), str(m, "alt"),
-				str(m, "rights"), clean(lic["name"]), strings.Join(listStrings(m["creators"]), "; "),
-				m["width"], m["height"], str(m, "link"),
-			})
+			parts := make([]string, 0, 6)
+			for _, v := range []string{str(m, "type"), str(m, "id"), str(m, "caption"), str(m, "rights"), clean(lic["name"]), strings.Join(listStrings(m["creators"]), "; ")} {
+				if v != "" {
+					parts = append(parts, v)
+				}
+			}
+			if w, h := int64Val(m["width"]), int64Val(m["height"]); w > 0 && h > 0 {
+				parts = append(parts, fmt.Sprintf("%d×%d px", w, h))
+			}
+			media = append(media, []string{strings.Join(parts, " · "), str(m, "link")})
 		}
 	}
 	out["media"] = media
@@ -862,7 +998,77 @@ func compactAgentContext(c map[string]any, fam string) map[string]any {
 		}
 	}
 	out["rel"] = rel
+	out["hm"] = len(media) > 0
+	out["mc"] = len(media)
+	out["hr"] = len(rel) > 0
+	out["hb"] = out["bh"] != ""
+	out["hln"] = licName != ""
+	out["hlu"] = licURI != ""
+	out["ht"] = out["t"] != ""
 	return out
+}
+
+func faithfulFacts(ctx map[string]any, fam string) string {
+	order := []string{"cat", "disc", "type", "scientific_group", "reg", "object_name", "tax_name", "common_name", "tax_author", "count", "sex", "stage", "type_status", "identified_by", "date_identified", "qualifier", "qualifier_rank", "collections", "areas", "classifications", "keywords", "habitats", "diet", "diet_categories", "maximum_size", "depths", "water_column_locations", "colours", "conservation_statuses", "commercial", "year_written", "types", "localities", "acq", "ack", "location", "assoc", "dims", "storages", "event", "site", "tax_ranks", "authors", "contributors", "brands", "fields"}
+	seen := map[string]bool{}
+	skip := map[string]bool{"f": true, "fl": true, "id": true, "num": true, "rid": true, "url": true, "t": true, "title_html": true, "m": true, "licence": true, "mod": true, "media": true, "related": true, "sections": true, "summary": true, "physical": true, "inscription": true, "significance": true, "isd_content": true, "general_description": true, "biology": true, "habitat": true, "distribution": true, "hazards": true, "fast_fact": true, "content_summary": true, "content_html": true}
+	lines := []string{}
+	appendKey := func(k string) {
+		if seen[k] || skip[k] {
+			return
+		}
+		seen[k] = true
+		v, ok := ctx[k]
+		if !ok || isEmpty(v) {
+			return
+		}
+		if k == "fields" {
+			if rows, ok := v.([][]string); ok {
+				for _, row := range rows {
+					if len(row) >= 2 && row[1] != "" {
+						lines = append(lines, row[0]+": "+row[1])
+					}
+				}
+			}
+			return
+		}
+		switch val := v.(type) {
+		case string:
+			if strings.TrimSpace(val) != "" {
+				lines = append(lines, humanLabel(k)+": "+val)
+			}
+		case []string:
+			if len(val) > 0 {
+				lines = append(lines, humanLabel(k)+": "+strings.Join(val, "; "))
+			}
+		case [][]string:
+			for _, row := range val {
+				parts := make([]string, 0, len(row))
+				for _, cell := range row {
+					if cell != "" {
+						parts = append(parts, cell)
+					}
+				}
+				if len(parts) > 0 {
+					lines = append(lines, humanLabel(k)+": "+strings.Join(parts, " — "))
+				}
+			}
+		}
+	}
+	for _, k := range order {
+		appendKey(k)
+	}
+	extras := make([]string, 0)
+	for k := range ctx {
+		if !seen[k] {
+			extras = append(extras, k)
+		}
+	}
+	sort.Strings(extras)
+	for _, k := range extras {
+		appendKey(k)
+	}
+	return strings.Join(lines, "\n")
 }
 
 func encodeJSON(v any) []byte {
@@ -944,17 +1150,13 @@ func processPage(t pageTask, rawRoot, root, mode string, limit int) pageResult {
 		}
 		rid := ctx["id"].(string)
 		ctxPath := filepath.Join(root, "generated", "data", "routes", rid+".json")
-		if err := os.MkdirAll(filepath.Dir(ctxPath), 0755); err != nil {
-			res.err = err
-			return res
-		}
 		b := encodeJSON(ctx)
 		if err := os.WriteFile(ctxPath, b, 0644); err != nil {
 			res.err = err
 			return res
 		}
 		res.ctxBytes += int64(len(b))
-		tb.Write(encodeJSON(map[string]any{"name": rid, "title": ctx["t"], "template": familyTemplate[t.fam]}))
+		tb.Write(encodeJSON(map[string]any{"name": rid, "title": "", "template": familyTemplate[t.fam]}))
 		tb.WriteByte('\n')
 		rb.Write(encodeJSON(map[string]any{"id": rid, "url": "/" + rid, "family": t.fam, "title": ctx["t"]}))
 		rb.WriteByte('\n')
@@ -1089,6 +1291,11 @@ func runFull(opt Options, meta PrepMeta, t0 time.Time) error {
 			return err
 		}
 	}
+	for _, fam := range families {
+		if err := os.MkdirAll(filepath.Join(gen, "data", "routes", fam), 0755); err != nil {
+			return err
+		}
+	}
 	workers := opt.workers
 	if workers <= 0 {
 		workers = runtime.NumCPU()
@@ -1106,7 +1313,7 @@ func runFull(opt Options, meta PrepMeta, t0 time.Time) error {
 		return err
 	}
 	tw := bufio.NewWriterSize(tf, 1<<20)
-	tw.WriteString("{\"tracked\":[")
+	tw.WriteString("{\"tracked\":[\n")
 	routesPath := filepath.Join(gen, "routes.jsonl")
 	rf, err := os.Create(routesPath)
 	if err != nil {
@@ -1168,7 +1375,7 @@ func runFull(opt Options, meta PrepMeta, t0 time.Time) error {
 						continue
 					}
 					if !first {
-						tw.WriteByte(',')
+						tw.WriteString(",\n")
 					}
 					first = false
 					tw.Write(line)
@@ -1204,7 +1411,7 @@ func runFull(opt Options, meta PrepMeta, t0 time.Time) error {
 	}
 	for _, p := range base {
 		if !first {
-			tw.WriteByte(',')
+			tw.WriteString(",\n")
 		}
 		first = false
 		tw.Write(encodeJSON(map[string]any{"name": p["name"], "title": p["title"], "template": p["template"]}))
@@ -1213,7 +1420,7 @@ func runFull(opt Options, meta PrepMeta, t0 time.Time) error {
 		rw.WriteByte('\n')
 	}
 	meta.Routes = trackedCount
-	tw.WriteString("]}\n")
+	tw.WriteString("\n]}\n")
 	if err := tw.Flush(); err != nil {
 		return err
 	}
@@ -1249,6 +1456,82 @@ func runFull(opt Options, meta PrepMeta, t0 time.Time) error {
 	return nil
 }
 
+func trackedContains(path, rid string) (bool, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+	prefix := []byte(`{"name":"` + rid + `"`)
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 64*1024), 1<<20)
+	for sc.Scan() {
+		line := bytes.TrimSpace(sc.Bytes())
+		if bytes.HasPrefix(line, prefix) {
+			return true, nil
+		}
+	}
+	return false, sc.Err()
+}
+
+func rewriteTracked(path string, addLine []byte, deleteRID string) error {
+	in, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	out, err := os.Create(tmp)
+	if err != nil {
+		in.Close()
+		return err
+	}
+	w := bufio.NewWriterSize(out, 1<<20)
+	w.WriteString("{\"tracked\":[\n")
+	first := true
+	prefix := []byte(`{"name":"` + deleteRID + `"`)
+	sc := bufio.NewScanner(in)
+	sc.Buffer(make([]byte, 64*1024), 1<<20)
+	for sc.Scan() {
+		line := bytes.TrimSpace(sc.Bytes())
+		if len(line) < 10 || !bytes.HasPrefix(line, []byte(`{"name":"`)) {
+			continue
+		}
+		if deleteRID != "" && bytes.HasPrefix(line, prefix) {
+			continue
+		}
+		line = bytes.TrimSuffix(line, []byte(","))
+		if !first {
+			w.WriteString(",\n")
+		}
+		first = false
+		w.Write(line)
+	}
+	if err := sc.Err(); err != nil {
+		in.Close()
+		out.Close()
+		os.Remove(tmp)
+		return err
+	}
+	in.Close()
+	if len(addLine) > 0 {
+		if !first {
+			w.WriteString(",\n")
+		}
+		w.Write(addLine)
+	}
+	w.WriteString("\n]}\n")
+	if err := w.Flush(); err != nil {
+		out.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := out.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
 type trackEntry struct {
 	Name     string `json:"name"`
 	Title    any    `json:"title,omitempty"`
@@ -1268,18 +1551,20 @@ func runIncremental(opt Options, meta PrepMeta) error {
 		meta.Mode = opt.mode
 	}
 	meta.Mode = opt.mode
-	// load tracked registry
+	// Tracked registry is line-oriented in this implementation:
+	// {"tracked":[\n<entry>,\n<entry>\n]}\n
 	trackedPath := filepath.Join(opt.root, ".nift", "tracked.json")
-	var trackedDoc struct {
-		Tracked []trackEntry `json:"tracked"`
+	lineMode := false
+	if f, err := os.Open(trackedPath); err == nil {
+		br := bufio.NewReader(f)
+		line, _ := br.ReadString('\n')
+		f.Close()
+		lineMode = line == "{\"tracked\":[\n"
 	}
-	b, err := os.ReadFile(trackedPath)
-	if err != nil {
-		return err
+	if !lineMode {
+		return fmt.Errorf("tracked registry is not in the optimized line format; run a full preparation once")
 	}
-	if err := json.Unmarshal(b, &trackedDoc); err != nil {
-		return err
-	}
+	countsChanged := false
 	// read events
 	type event struct {
 		Op     string         `json:"op"`
@@ -1344,21 +1629,17 @@ func runIncremental(opt Options, meta PrepMeta) error {
 					return fmt.Errorf("event %s missing record or id/family", eventPath)
 				}
 			}
-			match := func(te trackEntry) bool { return te.Name == rid }
-			found := -1
-			for i := range trackedDoc.Tracked {
-				if match(trackedDoc.Tracked[i]) {
-					found = i
-					break
-				}
+			found, err := trackedContains(trackedPath, rid)
+			if err != nil {
+				return err
 			}
-			if op == "update" && found < 0 {
+			if op == "update" && !found {
 				return fmt.Errorf("update target %s not found", rid)
 			}
-			if op == "delete" && found < 0 {
+			if op == "delete" && !found {
 				return fmt.Errorf("delete target %s not found", rid)
 			}
-			if op == "add" && found >= 0 {
+			if op == "add" && found {
 				return fmt.Errorf("add target %s already exists", rid)
 			}
 			// update search JSONL
@@ -1380,12 +1661,14 @@ func runIncremental(opt Options, meta PrepMeta) error {
 					return err
 				}
 				searchLine = encodeJSON(srch)
-				if found >= 0 {
-					trackedDoc.Tracked[found].Title = ctx["t"]
-					trackedDoc.Tracked[found].Template = familyTemplate[fam]
-				} else {
-					trackedDoc.Tracked = append(trackedDoc.Tracked, trackEntry{Name: rid, Title: ctx["t"], Template: familyTemplate[fam]})
+				if op == "add" {
+					entry := encodeJSON(map[string]any{"name": rid, "title": "", "template": familyTemplate[fam]})
+					if err := rewriteTracked(trackedPath, entry, ""); err != nil {
+						return err
+					}
+					countsChanged = true
 					meta.Records++
+					meta.Routes++
 					meta.Families[fam]++
 					// route line append
 					rf, err := os.OpenFile(filepath.Join(gen, "routes.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
@@ -1397,8 +1680,12 @@ func runIncremental(opt Options, meta PrepMeta) error {
 					rf.Close()
 				}
 			} else {
-				trackedDoc.Tracked = append(trackedDoc.Tracked[:found], trackedDoc.Tracked[found+1:]...)
+				if err := rewriteTracked(trackedPath, nil, rid); err != nil {
+					return err
+				}
+				countsChanged = true
 				meta.Records--
+				meta.Routes--
 				meta.Families[fam]--
 				ctxPath := filepath.Join(gen, "data", "routes", rid+".json")
 				_ = os.Remove(ctxPath)
@@ -1430,35 +1717,17 @@ func runIncremental(opt Options, meta PrepMeta) error {
 	if err := changesFile.Close(); err != nil {
 		return err
 	}
-	// rewrite tracked atomically
-	tb := bytes.Buffer{}
-	tb.WriteString("{\"tracked\":[")
-	for i, te := range trackedDoc.Tracked {
-		if i > 0 {
-			tb.WriteByte(',')
-		}
-		tb.Write(encodeJSON(te))
-	}
-	tb.WriteString("]}\n")
-	tmp := trackedPath + ".tmp"
-	if err := os.WriteFile(tmp, tb.Bytes(), 0644); err != nil {
-		return err
-	}
-	if err := os.Rename(tmp, trackedPath); err != nil {
-		return err
-	}
-	meta.Routes = len(trackedDoc.Tracked)
 	meta.Workers = opt.workers
 	meta.Generated = time.Now().UTC().Format(time.RFC3339)
 	meta.Seconds = 0
 	if err := writeJSON(metaPath, meta); err != nil {
 		return err
 	}
-	base, err := basePages(meta, opt.root)
-	if err != nil {
-		return err
+	if countsChanged {
+		if _, err := basePages(meta, opt.root); err != nil {
+			return err
+		}
 	}
-	_ = base
 	report := map[string]any{"engine": "go", "mode": "incremental", "events": changedCount, "routes": meta.Routes, "families": meta.Families}
 	_ = writeJSON(filepath.Join(gen, "prepare-report.json"), report)
 	fmt.Println(string(encodeJSON(report)))
@@ -1572,6 +1841,8 @@ func main() {
 	flag.IntVar(&opt.workers, "workers", 0, "worker count")
 	flag.Var(&opt.changed, "changed", "change-event JSON file (repeatable)")
 	validate := flag.Bool("validate-only", false, "only validate raw pages and counts")
+	cpuprofile := flag.String("cpuprofile", "", "write CPU profile to file")
+	memprofile := flag.String("memprofile", "", "write heap profile to file")
 	previewEvent := flag.String("preview-event", "", "build one normalized context from a change-event JSON without mutating the project")
 	previewOut := flag.String("preview-out", "", "output path for --preview-event context JSON")
 	logo := flag.String("preview-template", "", "template path for the preview tracked entry")
@@ -1642,6 +1913,20 @@ func main() {
 		return
 	}
 	t0 := time.Now()
+	if *cpuprofile != "" {
+		if f, err := os.Create(*cpuprofile); err == nil {
+			pprof.StartCPUProfile(f)
+			defer pprof.StopCPUProfile()
+		}
+	}
+	if *memprofile != "" {
+		defer func() {
+			if f, err := os.Create(*memprofile); err == nil {
+				pprof.WriteHeapProfile(f)
+				f.Close()
+			}
+		}()
+	}
 	rawRoot := opt.raw
 	if rawRoot == "" {
 		if env := os.Getenv("MV_RAW"); env != "" {
